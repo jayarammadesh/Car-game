@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DRIFT LEGENDS // Touge Highway</title>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- Top-right motorsport utility controls -->
+    <div id="utility-bar" class="utility-bar hidden">
+      <button id="btn-camera" class="util-btn" title="Cycle Camera (C)">
+        <span id="camera-label">CAM: CHASE [C]</span>
+      </button>
+      <button id="btn-mute" class="util-btn" title="Toggle Audio (M)">
+        <span id="mute-label">AUDIO: ON</span>
+      </button>
+      <button id="btn-pause" class="util-btn" title="Pause (P)">PAUSE [P]</button>
+    </div>
+
+    <!-- Non-blocking gadget / status notification banner -->
+    <div id="status-toast" class="status-toast hidden"></div>
+
+    <!-- Race Countdown Overlay -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">
+      <div class="countdown-lights">
+        <span class="cd-light" data-cd-light="0"></span>
+        <span class="cd-light" data-cd-light="1"></span>
+        <span class="cd-light" data-cd-light="2"></span>
+      </div>
+      <div id="countdown-number" class="countdown-number">3</div>
+      <div class="countdown-rev-wrap">
+        <span class="countdown-rev-label">HOLD [W / ↑] FOR PERFECT LAUNCH</span>
+        <div class="countdown-rev-track">
+          <div id="countdown-rev-fill" class="countdown-rev-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Mode Top Strip & Live 6-Car Progress Bar -->
+    <div id="race-hud" class="race-hud hidden">
+      <div class="race-hud-top">
+        <div class="race-pos-box">
+          <span id="race-pos-val" class="race-pos-val">6TH</span>
+          <span class="race-pos-sub">/ 6</span>
+        </div>
+        <div class="race-meta-group">
+          <div class="race-meta-item">
+            <span class="race-meta-label">LAP</span>
+            <span id="race-lap-val" class="race-meta-val">1 / 3</span>
+          </div>
+          <div class="race-meta-item">
+            <span class="race-meta-label">TIME</span>
+            <span id="race-timer" class="race-meta-val">00:00.00</span>
+          </div>
+          <div class="race-meta-item">
+            <span class="race-meta-label">BEST LAP</span>
+            <span id="race-best-lap" class="race-meta-val">--:--.--</span>
+          </div>
+        </div>
+        <div id="race-slipstream-badge" class="race-slipstream hidden">SLIPSTREAM +NITRO</div>
+      </div>
+      <div id="race-progress-track" class="race-progress-track">
+        <div class="race-progress-lap-tick" style="left: 33.33%"></div>
+        <div class="race-progress-lap-tick" style="left: 66.66%"></div>
+        <div id="race-progress-dots" class="race-progress-dots"></div>
+      </div>
+    </div>
+
+    <!-- Sleek Motorsport On-Screen Telemetry HUD (active in Chase & Hood views) -->
+    <div id="telemetry-hud" class="telemetry-hud hidden">
+      <div class="tele-left">
+        <div class="tele-stat-row">
+          <span class="tele-label">DISTANCE</span>
+          <span id="hud-distance" class="tele-val">0 m</span>
+        </div>
+        <div class="tele-stat-row">
+          <span class="tele-label">SCORE</span>
+          <span id="hud-score" class="tele-val gold">0</span>
+        </div>
+        <div id="hud-combo-row" class="combo-row hidden">
+          <div class="combo-head">
+            <span id="hud-combo-badge" class="combo-mult">x2 COMBO</span>
+            <span id="hud-drift-bank" class="combo-drift">+0 DRIFT</span>
+          </div>
+          <div class="combo-track">
+            <div id="hud-combo-fill" class="combo-fill"></div>
+          </div>
+        </div>
+        <div class="tele-badges">
+          <span id="hud-shield-badge" class="tele-pill">SHIELD OFF</span>
+          <span id="hud-emp-badge" class="tele-pill">EMP EMPTY</span>
+          <span id="hud-effect-badge" class="tele-pill hidden"></span>
+        </div>
+      </div>
+
+      <div class="tele-cluster">
+        <div class="rpm-bar-track">
+          <div id="hud-rpm-fill" class="rpm-bar-fill"></div>
+        </div>
+        <div class="cluster-main">
+          <div class="speed-block">
+            <span id="hud-speed" class="speed-num">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="gear-box">
+            <span class="gear-label">GEAR</span>
+            <span id="hud-gear" class="gear-val">1</span>
+          </div>
+          <div id="hud-drift-badge" class="drift-badge hidden">
+            <span id="hud-drift-deg">0°</span>
+            <span class="drift-sub">DRIFT</span>
+          </div>
+        </div>
+        <div class="nitro-row">
+          <span class="nitro-label">NITRO</span>
+          <div class="nitro-track">
+            <div id="hud-nitro-fill" class="nitro-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Overlay over 360° Sunset Car Showroom -->
+    <div id="start-overlay" class="overlay start-overlay">
+      <div class="panel start-panel">
+        <div class="badge">GOLDEN-HOUR TOUGE MOTORSPORT</div>
+        <h1 class="game-title">DRIFT LEGENDS</h1>
+        <p class="subtitle">Carve through sunset mountain traffic in a widebody JDM drift coupe. Master slip angles, switch views on the fly, and deploy spatial road gadgets.</p>
+
+        <div class="grid-two">
+          <section class="card">
+            <h2>CONTROLS</h2>
+            <ul class="controls-list">
+              <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Accelerate</span></li>
+              <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Brake / Trail-Drift</span></li>
+              <li><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> <span>Steer &amp; Carve</span></li>
+              <li><kbd>SHIFT</kbd> <span>Nitro Boost + Backfire</span></li>
+              <li><kbd>SPACE</kbd> <span>Fire Stored EMP</span></li>
+              <li><kbd>C</kbd> <span>Camera (Chase / Hood / Cockpit)</span></li>
+              <li><kbd>P</kbd> <span>Pause</span> &nbsp; <kbd>M</kbd> <span>Mute</span></li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2>SPATIAL ROAD GADGETS</h2>
+            <ul class="gadget-legend">
+              <li>
+                <span class="dot dot-cyan"></span>
+                <div><strong>Warp Portal</strong> — Hyper-jump forward with tunnel FOV &amp; invulnerability</div>
+              </li>
+              <li>
+                <span class="dot dot-magenta"></span>
+                <div><strong>Anti-Gravity Ramp</strong> — Low-gravity launch + landing grace window</div>
+              </li>
+              <li>
+                <span class="dot dot-gold"></span>
+                <div><strong>Chrono-Slow Sphere</strong> — 3s bullet time with crisp steering</div>
+              </li>
+              <li>
+                <span class="dot dot-emerald"></span>
+                <div><strong>Holo-Shield Gate</strong> — Hex energy shield absorbing 1 impact</div>
+              </li>
+              <li>
+                <span class="dot dot-blue"></span>
+                <div><strong>EMP Pulse Core</strong> — Stores EMP blast (<kbd>Space</kbd>) to clear traffic</div>
+              </li>
+              <li>
+                <span class="dot dot-violet"></span>
+                <div><strong>Phase-Shift Cloak</strong> — 4s wireframe ghost mode passing through traffic</div>
+              </li>
+              <li>
+                <span class="dot dot-orange"></span>
+                <div><strong>Magnet Rail</strong> — Auto-snaps to cleanest open lane &amp; refills nitro</div>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="start-mode-bar">
+          <div class="mode-selector" role="group" aria-label="Game Mode">
+            <button type="button" class="mode-btn active" data-game-mode="ENDLESS">ENDLESS SURVIVAL</button>
+            <button type="button" class="mode-btn" data-game-mode="RACE">3-LAP RACE (6 CARS)</button>
+          </div>
+          <div class="mode-selector" role="group" aria-label="Track Atmosphere">
+            <button type="button" class="mode-btn active" data-track-theme="sunset">SUNSET</button>
+            <button type="button" class="mode-btn" data-track-theme="midnight">MIDNIGHT</button>
+            <button type="button" class="mode-btn" data-track-theme="rain">RAIN</button>
+          </div>
+          <div id="start-best-pill" class="best-pill">BEST DISTANCE: <span id="start-best-distance">0</span> m &nbsp;|&nbsp; HIGH SCORE: <span id="start-high-score">0</span></div>
+        </div>
+
+        <div class="start-footer">
+          <div id="start-race-records" class="best-pill hidden"></div>
+          <div class="start-actions">
+            <button id="btn-open-garage" class="secondary-btn">GARAGE [G]</button>
+            <button id="btn-start" class="primary-btn">START TOUGE RUN [ENTER]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Pre-Race Garage Drawer -->
+    <div id="garage-overlay" class="garage-overlay hidden">
+      <div class="garage-hint">DRAG TO ORBIT // 360° PRE-RACE GARAGE</div>
+
+      <div id="garage-drawer" class="garage-drawer">
+        <div class="garage-header">
+          <div class="garage-tabs" role="tablist" aria-label="Garage Categories">
+            <button class="garage-tab active" data-garage-tab="paint" role="tab">PAINT</button>
+            <button class="garage-tab" data-garage-tab="finish" role="tab">FINISH</button>
+            <button class="garage-tab" data-garage-tab="rims" role="tab">RIMS</button>
+            <button class="garage-tab" data-garage-tab="spoiler" role="tab">SPOILER</button>
+            <button class="garage-tab" data-garage-tab="underglow" role="tab">UNDERGLOW</button>
+          </div>
+          <div class="garage-header-actions">
+            <button id="btn-garage-random" class="garage-mini-btn" title="Randomize Spec">RANDOMIZE</button>
+            <button id="btn-garage-reset" class="garage-mini-btn" title="Reset to Factory Spec">RESET</button>
+            <button id="btn-garage-back" class="garage-mini-btn" title="Back to Menu (ESC)">BACK</button>
+          </div>
+        </div>
+
+        <div class="garage-body">
+          <div class="garage-panel" data-garage-panel="paint">
+            <div class="paint-row">
+              <div id="garage-paint-swatches" class="swatch-grid"></div>
+              <label class="custom-color-picker" title="Custom Paint Hex">
+                <span class="garage-sub-label">CUSTOM</span>
+                <input type="color" id="garage-custom-color" value="#c81d32" />
+                <span id="garage-hex-readout" class="hex-readout">#c81d32</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="garage-panel hidden" data-garage-panel="finish">
+            <div id="garage-finish-options" class="option-grid four-col"></div>
+          </div>
+
+          <div class="garage-panel hidden" data-garage-panel="rims">
+            <div class="rims-split">
+              <div id="garage-rim-styles" class="option-grid four-col"></div>
+              <div class="rim-colors-row">
+                <span class="garage-sub-label">RIM FINISH</span>
+                <div id="garage-rim-colors" class="swatch-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="garage-panel hidden" data-garage-panel="spoiler">
+            <div id="garage-spoiler-options" class="option-grid four-col"></div>
+          </div>
+
+          <div class="garage-panel hidden" data-garage-panel="underglow">
+            <div id="garage-underglow-options" class="swatch-row"></div>
+          </div>
+        </div>
+
+        <div class="garage-footer">
+          <div id="garage-spec-summary" class="garage-spec-summary">CRIMSON RED // METALLIC</div>
+          <div class="garage-launch-group">
+            <div class="mode-selector compact" role="group" aria-label="Launch Mode">
+              <button type="button" class="mode-btn active" data-game-mode="ENDLESS">ENDLESS</button>
+              <button type="button" class="mode-btn" data-game-mode="RACE">3-LAP RACE</button>
+            </div>
+            <button id="btn-garage-drive" class="primary-btn">DRIVE NOW</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="panel compact-panel">
+        <h2 class="overlay-heading">RACE PAUSED</h2>
+        <p class="subtitle">Telemetry &amp; drivetrain suspended.</p>
+        <div class="btn-stack">
+          <button id="btn-resume" class="primary-btn">RESUME RACE [P]</button>
+          <button id="btn-pause-camera" class="secondary-btn">CYCLE CAMERA [C]</button>
+          <button id="btn-pause-mute" class="secondary-btn">TOGGLE AUDIO [M]</button>
+          <button id="btn-pause-restart" class="secondary-btn">RESTART RUN [R]</button>
+          <button id="btn-pause-menu" class="secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Race Results & Podium Leaderboard Overlay -->
+    <div id="race-results-overlay" class="overlay hidden">
+      <div class="panel results-panel">
+        <div class="results-header">
+          <div>
+            <div id="race-trophy-badge" class="badge badge-gold">GOLD TROPHY</div>
+            <h2 id="race-final-rank-heading" class="overlay-heading">1ST PLACE</h2>
+          </div>
+          <div id="race-record-badge" class="badge badge-gold hidden">NEW RACE RECORD!</div>
+        </div>
+
+        <div class="results-stats-row">
+          <div class="stat-box">
+            <span class="stat-label">TOTAL TIME</span>
+            <span id="race-final-time" class="stat-value">00:00.00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST LAP</span>
+            <span id="race-final-bestlap" class="stat-value">--:--.--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TROPHIES (G / S / B)</span>
+            <span id="race-trophy-totals" class="stat-value">0 / 0 / 0</span>
+          </div>
+        </div>
+
+        <div class="leaderboard-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>POS</th>
+                <th>RACER</th>
+                <th>TIME</th>
+                <th>GAP</th>
+              </tr>
+            </thead>
+            <tbody id="race-leaderboard-body"></tbody>
+          </table>
+        </div>
+
+        <div class="results-actions">
+          <button id="btn-race-rematch" class="primary-btn">REMATCH [R]</button>
+          <button id="btn-race-garage" class="secondary-btn">GARAGE</button>
+          <button id="btn-race-menu" class="secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div id="new-record-badge" class="badge badge-gold hidden">NEW COURSE RECORD!</div>
+        <h2 class="overlay-heading danger-text">CHASSIS IMPACT</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">DISTANCE</span>
+            <span id="final-distance" class="stat-value">0 m</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span id="final-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="final-highscore" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOP SPEED</span>
+            <span id="final-topspeed" class="stat-value">0 km/h</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">NEAR MISSES</span>
+            <span id="final-nearmiss" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST COMBO</span>
+            <span id="final-combo" class="stat-value">x1</span>
+          </div>
+        </div>
+        <button id="btn-restart" class="primary-btn">INSTANT RESTART [ENTER / R]</button>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Driving Controls (auto-shown on coarse-pointer screens) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-group">
+        <button type="button" class="touch-btn" data-touch-key="KeyA" aria-label="Steer Left">◀</button>
+        <button type="button" class="touch-btn" data-touch-key="KeyD" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button type="button" class="touch-btn touch-brake" data-touch-key="KeyS">BRK</button>
+        <button type="button" class="touch-btn touch-boost" data-touch-key="ShiftLeft">NITRO</button>
+        <button type="button" id="touch-emp-btn" class="touch-btn touch-emp">EMP</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
